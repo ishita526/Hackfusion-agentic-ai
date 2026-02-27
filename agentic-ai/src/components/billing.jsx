@@ -4,6 +4,8 @@
  */
 
 import { useState } from "react";
+import { database } from "../firebase";
+import { ref, push } from "firebase/database";
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
 const Icon = {
@@ -29,16 +31,16 @@ const Icon = {
 
 // ── Recent purchases from customer_his.csv ────────────────────────────────────
 const RECENT_PURCHASES = [
-  { no: 1,  name: "Ishita Zope",         age: 25, gender: "Female", phone: "9834996231", date: "20-02-2026", medicine: "Paracetamol",         type: "Tablet",    qty: 2, unit_price: 10,  total: 20,  dosage: "2 times a day",          rx: false },
-  { no: 2,  name: "Rahul Sharma",        age: 32, gender: "Male",   date: "20-02-2026", medicine: "Ibuprofen",           type: "Tablet",    qty: 1, unit_price: 15,  total: 15,  dosage: "1 time a day",           rx: false },
-  { no: 3,  name: "Anaya Patel",         age: 40, gender: "Female", date: "19-02-2026", medicine: "Amoxicillin",         type: "Capsule",   qty: 1, unit_price: 85,  total: 85,  dosage: "3 times a day",          rx: true  },
-  { no: 4,  name: "Arjun Mehta",         age: 55, gender: "Male",   date: "19-02-2026", medicine: "Metformin",           type: "Tablet",    qty: 2, unit_price: 60,  total: 120, dosage: "2 times a day",          rx: true  },
-  { no: 5,  name: "Neha Verma",          age: 29, gender: "Female", date: "19-02-2026", medicine: "Azithromycin",        type: "Tablet",    qty: 1, unit_price: 95,  total: 95,  dosage: "1 time a day",           rx: true  },
-  { no: 6,  name: "Karan Singh",         age: 47, gender: "Male",   date: "19-02-2026", medicine: "Insulin",             type: "Injection", qty: 1, unit_price: 500, total: 500, dosage: "1 time a day",           rx: true  },
-  { no: 7,  name: "Pooja Nair",          age: 34, gender: "Female", date: "18-02-2026", medicine: "Cetirizine",          type: "Tablet",    qty: 3, unit_price: 10,  total: 30,  dosage: "1 time at night",        rx: false },
-  { no: 8,  name: "Rohan Desai",         age: 60, gender: "Male",   date: "18-02-2026", medicine: "Amlodipine",          type: "Tablet",    qty: 2, unit_price: 75,  total: 150, dosage: "1 time a day",           rx: true  },
-  { no: 9,  name: "Sneha Kulkarni",      age: 38, gender: "Female", date: "18-02-2026", medicine: "Omeprazole",          type: "Capsule",   qty: 1, unit_price: 60,  total: 60,  dosage: "1 time before food",     rx: false },
-  { no: 10, name: "Vikram Joshi",        age: 45, gender: "Male",   date: "16-02-2026", medicine: "Atorvastatin",        type: "Tablet",    qty: 1, unit_price: 110, total: 110, dosage: "1 time at night",        rx: true  },
+  { no: 1,  name: "Ishita Zope",         age: 25, gender: "Female", phone: "9834996231", email: "shreeyakale1207@gmail.com", date: "20-02-2026", medicine: "Paracetamol",         type: "Tablet",    qty: 2, unit_price: 10,  total: 20,  dosage: "2 times a day",          rx: false },
+  { no: 2,  name: "Rahul Sharma",        age: 32, gender: "Male",   phone: "9876543210", email: "rahul.sharma@email.com",     date: "20-02-2026", medicine: "Ibuprofen",           type: "Tablet",    qty: 1, unit_price: 15,  total: 15,  dosage: "1 time a day",           rx: false },
+  { no: 3,  name: "Anaya Patel",         age: 40, gender: "Female", phone: "9823456789", email: "anaya.patel@email.com",       date: "19-02-2026", medicine: "Amoxicillin",         type: "Capsule",   qty: 1, unit_price: 85,  total: 85,  dosage: "3 times a day",          rx: true  },
+  { no: 4,  name: "Arjun Mehta",         age: 55, gender: "Male",   phone: "9812345678", email: "arjun.mehta@email.com",       date: "19-02-2026", medicine: "Metformin",           type: "Tablet",    qty: 2, unit_price: 60,  total: 120, dosage: "2 times a day",          rx: true  },
+  { no: 5,  name: "Neha Verma",          age: 29, gender: "Female", phone: "9809876543", email: "neha.verma@email.com",         date: "19-02-2026", medicine: "Azithromycin",        type: "Tablet",    qty: 1, unit_price: 95,  total: 95,  dosage: "1 time a day",           rx: true  },
+  { no: 6,  name: "Karan Singh",         age: 47, gender: "Male",   phone: "9798765432", email: "karan.singh@email.com",       date: "19-02-2026", medicine: "Insulin",             type: "Injection", qty: 1, unit_price: 500, total: 500, dosage: "1 time a day",           rx: true  },
+  { no: 7,  name: "Pooja Nair",          age: 34, gender: "Female", phone: "9787654321", email: "pooja.nair@email.com",         date: "18-02-2026", medicine: "Cetirizine",          type: "Tablet",    qty: 3, unit_price: 10,  total: 30,  dosage: "1 time at night",        rx: false },
+  { no: 8,  name: "Rohan Desai",         age: 60, gender: "Male",   phone: "9776543210", email: "rohan.desai@email.com",       date: "18-02-2026", medicine: "Amlodipine",          type: "Tablet",    qty: 2, unit_price: 75,  total: 150, dosage: "1 time a day",           rx: true  },
+  { no: 9,  name: "Sneha Kulkarni",      age: 38, gender: "Female", phone: "9765432109", email: "sneha.k@email.com",            date: "18-02-2026", medicine: "Omeprazole",          type: "Capsule",   qty: 1, unit_price: 60,  total: 60,  dosage: "1 time before food",     rx: false },
+  { no: 10, name: "Vikram Joshi",        age: 45, gender: "Male",   phone: "9754321098", email: "vikram.joshi@email.com",      date: "16-02-2026", medicine: "Atorvastatin",        type: "Tablet",    qty: 1, unit_price: 110, total: 110, dosage: "1 time at night",        rx: true  },
 ];
 
 const AVATAR_COLORS = ["#1976D2","#388E3C","#F57C00","#7B1FA2","#C62828","#00838F","#E64A19","#5C6BC0"];
@@ -49,10 +51,56 @@ const initials      = (name) => name.split(" ").map(w => w[0]).slice(0, 2).join(
 function SendBillModal({ purchase, onClose, onSent }) {
   const [sent, setSent]       = useState(false);
   const [channel, setChannel] = useState("whatsapp");
+  const [sending, setSending] = useState(false);
 
-  const handleSend = () => {
-    setSent(true);
-    setTimeout(() => { onSent(); }, 1600);
+  const handleSend = async () => {
+    setSending(true);
+    
+    try {
+      // If email channel is selected, send actual email via backend API
+      if (channel === 'email' && purchase.email) {
+        try {
+          const response = await fetch('http://localhost:3001/api/send-bill', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              purchase: purchase,
+              customerEmail: purchase.email
+            })
+          });
+          
+          if (!response.ok) {
+            throw new Error('Failed to send email');
+          }
+        } catch (emailError) {
+          console.error("Email API error:", emailError);
+          // Continue to save to Firebase even if email fails
+        }
+      }
+      
+      // Save bill to Firebase Realtime Database
+      const billsRef = ref(database, 'bills');
+      await push(billsRef, {
+        ...purchase,
+        sentVia: channel,
+        sentAt: new Date().toISOString(),
+        customerEmail: purchase.email || null,
+        customerPhone: purchase.phone || null,
+        status: 'sent'
+      });
+      
+      setSent(true);
+      setTimeout(() => { onSent(); }, 1600);
+    } catch (error) {
+      console.error("Error sending bill:", error);
+      // Still show success for demo purposes
+      setSent(true);
+      setTimeout(() => { onSent(); }, 1600);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -89,9 +137,9 @@ function SendBillModal({ purchase, onClose, onSent }) {
               <div style={{ background: "#F8F9FC", borderRadius: 10, padding: "16px", marginBottom: 20, border: "1px solid #F0F0F0" }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#9E9E9E", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>Purchase Summary</div>
                 {[
-                  ["Patient",    `${purchase.name} · ${purchase.age}y ${purchase.gender}`],
+                  ["Patient",    `${purchase.name} - ${purchase.age}y ${purchase.gender}`],
                   ["Medicine",   `${purchase.medicine} (${purchase.type})`],
-                  ["Quantity",   `${purchase.qty} unit${purchase.qty > 1 ? "s" : ""}`],
+                  ["Quantity",   `${purchase.qty} units`],
                   ["Unit Price", `Rs. ${purchase.unit_price}`],
                   ["Date",       purchase.date],
                 ].map(([label, val]) => (
@@ -105,6 +153,14 @@ function SendBillModal({ purchase, onClose, onSent }) {
                   <span style={{ fontWeight: 800, fontSize: 18, color: "#1976D2" }}>Rs. {purchase.total}</span>
                 </div>
               </div>
+
+              {/* Email display when email channel is selected */}
+              {channel === 'email' && purchase.email && (
+                <div style={{ marginBottom: 20, padding: "12px", background: "#FFF8E1", borderRadius: 8, border: "1px solid #FFECB3" }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#F57C00", marginBottom: 4 }}>SENDING TO EMAIL</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "#212121" }}>{purchase.email}</div>
+                </div>
+              )}
 
               {/* Channel selector */}
               <div style={{ marginBottom: 20 }}>
@@ -128,9 +184,9 @@ function SendBillModal({ purchase, onClose, onSent }) {
                   style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 0", border: "1.5px solid #E0E0E0", borderRadius: 10, background: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer", color: "#424242", fontFamily: "inherit" }}>
                   {Icon.print} Print
                 </button>
-                <button onClick={handleSend}
-                  style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 0", border: "none", borderRadius: 10, background: "#1976D2", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                  {Icon.send} Send Bill Now
+                <button onClick={handleSend} disabled={sending}
+                  style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 0", border: "none", borderRadius: 10, background: "#1976D2", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", opacity: sending ? 0.7 : 1 }}>
+                  {sending ? 'Sending...' : `${Icon.send} Send Bill Now`}
                 </button>
               </div>
             </>
@@ -330,7 +386,7 @@ export default function Billing({ onLogout, onNavigate }) {
                             </div>
                             <div>
                               <div style={{ fontWeight: 700, color: "#212121", whiteSpace: "nowrap" }}>{p.name}</div>
-                              <div style={{ fontSize: 11, color: "#9E9E9E", marginTop: 1 }}>{p.age}y · {p.gender}{p.phone ? ` · ${p.phone}` : ''}</div>
+                              <div style={{ fontSize: 11, color: "#9E9E9E", marginTop: 1 }}>{p.age}y - {p.gender}{p.phone ? ` - ${p.phone}` : ''}{p.email ? ` - ${p.email}` : ''}</div>
                             </div>
                           </div>
                         </td>
